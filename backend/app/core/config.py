@@ -1,5 +1,6 @@
 
 from functools import lru_cache
+
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -18,6 +19,10 @@ class Settings(BaseSettings):
 
     gemini_api_key: SecretStr | None = None
     gemini_model: str = "gemini-3.5-flash-lite"
+
+    # Production frontend URL, configured through the FRONTEND_URL
+    # environment variable on the hosting platform.
+    frontend_url: str | None = None
 
 
 @lru_cache

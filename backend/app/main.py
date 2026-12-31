@@ -16,13 +16,20 @@ app = FastAPI(
 )
 
 
-# Allow the local Next.js frontend to communicate with the backend.
+# Local development origins.
+allowed_origins = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+]
+
+# Add the deployed frontend URL when configured on Render.
+if settings.frontend_url:
+    allowed_origins.append(settings.frontend_url.rstrip("/"))
+
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-    ],
+    allow_origins=allowed_origins,
     allow_credentials=False,
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
