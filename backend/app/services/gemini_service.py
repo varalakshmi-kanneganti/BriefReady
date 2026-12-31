@@ -1,4 +1,3 @@
-
 from google import genai
 from google.genai import types
 
@@ -79,15 +78,19 @@ Set the metadata model field to the model identifier used.
         config=types.GenerateContentConfig(
             system_instruction=SYSTEM_INSTRUCTIONS,
             response_mime_type="application/json",
-            response_schema=AnalysisResponse,
+            response_json_schema=AnalysisResponse.model_json_schema(),
             temperature=0.2,
         ),
     )
 
     if response.parsed is not None:
-        return AnalysisResponse.model_validate(response.parsed)
+        analysis = AnalysisResponse.model_validate(response.parsed)
+    elif response.text:
+        analysis = AnalysisResponse.model_validate_json(response.text)
+    else:
+        raise RuntimeError("Gemini returned an empty analysis response.")
 
-    if response.text:
-        return AnalysisResponse.model_validate_json(response.text)
+    # The backend, not the AI model, controls system metadata.
+    analysis.analysis_metadata.model = settings.gemini_model
 
-    raise RuntimeError("Gemini returned an empty analysis response.")
+    return analysis
