@@ -1,8 +1,21 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --background: #f6f8fb;
+  --surface: #ffffff;
+  --foreground: #172b4d;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --navy: #172b4d;
+  --navy-soft: #223b60;
+  --teal: #16a085;
+  --teal-light: #e8f7f3;
+  --amber: #d97706;
+  --amber-light: #fff7e8;
+  --red: #dc5a5a;
+  --red-light: #fff0f0;
+  --radius-card: 14px;
 }
 
 @theme inline {
@@ -12,15 +25,52 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  scroll-behavior: smooth;
 }
 
 body {
+  min-height: 100vh;
+  margin: 0;
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+::selection {
+  background: #c9eee5;
+  color: var(--navy);
+}
+
+:focus-visible {
+  outline: 3px solid rgba(22, 160, 133, 0.45);
+  outline-offset: 2px;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
 }
