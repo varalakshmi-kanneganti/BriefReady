@@ -272,7 +272,7 @@ npm run test:e2e
 The development test record includes:
 
 - 14 backend tests passed.
-- 7 Playwright end-to-end tests passed.
+- 13 Playwright end-to-end tests passed.
 - 3 realistic client requests completed successfully; 7 were skipped.
 - Empty input and minimum-length validation checked.
 - Local and deployed application checks completed.

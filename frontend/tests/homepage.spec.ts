@@ -233,4 +233,180 @@ test.describe("BriefReady homepage", () => {
             page.getByRole("button", { name: "Analyse requirements" }),
         ).toBeEnabled();
     });
+
+    test("displays evidence quote status on assumptions and future possibilities", async ({ page }) => {
+        const analysisWithMixedEvidence = {
+            ...MOCK_ANALYSIS,
+            potential_assumptions: [
+                {
+                    ...MOCK_ANALYSIS.potential_assumptions[0],
+                    evidence: {
+                        quote: "nonexistent quote text",
+                        quote_status: "not_found",
+                    },
+                },
+            ],
+            future_possibilities: [
+                {
+                    ...MOCK_ANALYSIS.future_possibilities[0],
+                    evidence: {
+                        quote: "",
+                        quote_status: "not_applicable",
+                    },
+                },
+            ],
+        };
+
+        await page.route("**/api/v1/analysis", async (route) => {
+            await route.fulfill({
+                status: 200,
+                contentType: "application/json",
+                body: JSON.stringify(analysisWithMixedEvidence),
+            });
+        });
+
+        await page.goto("/");
+        await page.getByRole("button", { name: "Use sample request" }).click();
+        await page.getByRole("button", { name: "Analyse requirements" }).click();
+
+        await expect(page.getByText("REQ-001")).toBeVisible();
+        await expect(page.locator("#assumptions").getByText("not found")).toBeVisible();
+        await expect(page.locator("#assumptions").getByText("nonexistent quote text")).toBeVisible();
+        await expect(page.locator("#possibilities").getByText("not applicable")).toBeVisible();
+        await expect(
+            page.getByText("Exact quotation presence only (not semantic verification)"),
+        ).toBeVisible();
+    });
+
+    test("supports reversible assumption approval and rejection", async ({ page }) => {
+        await page.route("**/api/v1/analysis", async (route) => {
+            await route.fulfill({
+                status: 200,
+                contentType: "application/json",
+                body: JSON.stringify(MOCK_ANALYSIS),
+            });
+        });
+
+        await page.goto("/");
+        await page.getByRole("button", { name: "Use sample request" }).click();
+        await page.getByRole("button", { name: "Analyse requirements" }).click();
+
+        const approveButton = page.getByRole("button", { name: "Approve assumption" });
+        const rejectButton = page.getByRole("button", { name: "Reject assumption" });
+        const assumptionsSection = page.locator("#assumptions");
+
+        await approveButton.click();
+        await expect(approveButton).toHaveAttribute("aria-pressed", "true");
+        await expect(assumptionsSection.getByText("approved", { exact: true })).toBeVisible();
+
+        // Clicking active button toggles back to awaiting review
+        await approveButton.click();
+        await expect(approveButton).toHaveAttribute("aria-pressed", "false");
+        await expect(assumptionsSection.getByText("awaiting review", { exact: true })).toBeVisible();
+
+        await rejectButton.click();
+        await expect(rejectButton).toHaveAttribute("aria-pressed", "true");
+        await page.getByRole("button", { name: "Reset review" }).click();
+        await expect(assumptionsSection.getByText("awaiting review", { exact: true })).toBeVisible();
+    });
+
+    test("cancels an in-progress analysis without showing an error alert", async ({ page }) => {
+        await page.addInitScript(() => {
+            window.fetch = (_input, init) =>
+                new Promise((_resolve, reject) => {
+                    const signal = init?.signal;
+
+                    if (signal?.aborted) {
+                        reject(new DOMException("Request aborted", "AbortError"));
+                        return;
+                    }
+
+                    signal?.addEventListener(
+                        "abort",
+                        () => {
+                            reject(new DOMException("Request aborted", "AbortError"));
+                        },
+                        { once: true },
+                    );
+                });
+        });
+
+        await page.goto("/");
+        await page.getByRole("button", { name: "Use sample request" }).click();
+        await page.getByRole("button", { name: "Analyse requirements" }).click();
+
+        await expect(page.getByRole("button", { name: "Cancel analysis" })).toBeVisible();
+        await page.getByRole("button", { name: "Cancel analysis" }).click();
+
+        await expect(
+            page.getByText("Analysis cancelled. Your client request is still ready to edit or resubmit."),
+        ).toBeVisible();
+        await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
+        await expect(page.getByText("Unable to connect to BriefReady.")).toHaveCount(0);
+        await expect(page.getByRole("button", { name: "Analyse requirements" })).toBeEnabled();
+    });
+
+    test("shows whitespace-only guidance and keeps analysis disabled", async ({ page }) => {
+        await page.goto("/");
+
+        const input = page.getByLabel("Client request");
+        await input.fill(" ".repeat(35));
+
+        await expect(
+            page.getByText("whitespace only — enter at least 30 non-whitespace characters"),
+        ).toBeVisible();
+        await expect(page.getByRole("button", { name: "Analyse requirements" })).toBeDisabled();
+    });
+
+    test("shows copy errors near the Copy brief control", async ({ page }) => {
+        await page.addInitScript(() => {
+            Object.defineProperty(navigator, "clipboard", {
+                configurable: true,
+                value: {
+                    writeText: () => Promise.reject(new Error("Clipboard denied")),
+                },
+            });
+        });
+
+        await page.route("**/api/v1/analysis", async (route) => {
+            await route.fulfill({
+                status: 200,
+                contentType: "application/json",
+                body: JSON.stringify(MOCK_ANALYSIS),
+            });
+        });
+
+        await page.goto("/");
+        await page.getByRole("button", { name: "Use sample request" }).click();
+        await page.getByRole("button", { name: "Analyse requirements" }).click();
+
+        await page.getByRole("button", { name: "Copy brief" }).click();
+
+        await expect(
+            page.locator("#brief").getByRole("alert"),
+        ).toContainText("Unable to copy the brief.");
+    });
+
+    test("shows BriefReady branding and section nav on mobile after analysis", async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+
+        await page.route("**/api/v1/analysis", async (route) => {
+            await route.fulfill({
+                status: 200,
+                contentType: "application/json",
+                body: JSON.stringify(MOCK_ANALYSIS),
+            });
+        });
+
+        await page.goto("/");
+        await expect(page.locator("header").getByText("BriefReady")).toBeVisible();
+
+        await page.getByRole("button", { name: "Use sample request" }).click();
+        await page.getByRole("button", { name: "Analyse requirements" }).click();
+
+        const mobileNav = page.getByRole("navigation", { name: "Result sections" });
+        await expect(mobileNav).toBeVisible();
+        await expect(mobileNav.getByRole("link", { name: "Potential assumptions" })).toBeVisible();
+        await expect(mobileNav.getByRole("link", { name: "Future possibilities" })).toBeVisible();
+    });
 });
