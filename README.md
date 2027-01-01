@@ -237,13 +237,15 @@ Open:
 
 ### Backend tests
 
-From the backend directory, with the virtual environment activated:
+From the `backend` directory, with the virtual environment activated:
 
 ```powershell
-pytest
+python -m pytest
 ```
 
 ### Frontend linting
+
+From the `frontend` directory:
 
 ```powershell
 npm run lint
@@ -251,11 +253,15 @@ npm run lint
 
 ### Production build check
 
+From the `frontend` directory:
+
 ```powershell
 npm run build
 ```
 
 ### End-to-end tests
+
+From the `frontend` directory:
 
 ```powershell
 npm run test:e2e
@@ -266,13 +272,10 @@ npm run test:e2e
 The development test record includes:
 
 - 13 backend tests passed.
-- 6 Playwright end-to-end tests passed.
-- 10 realistic client requests tested using the deployed application.
+- 7 Playwright end-to-end tests passed.
+- 3 realistic client requests completed successfully; 7 were skipped.
 - Empty input and minimum-length validation checked.
-- Multiline request handling checked.
-- Malformed JSON request rejected with HTTP 422.
-- Production deployment and incognito access checked.
-- Mobile layout checked.
+- Local and deployed application checks completed.
 
 These results describe the tests performed during development. They do not establish perfect AI accuracy or guarantee that every interpretation is correct.
 
