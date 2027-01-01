@@ -21,7 +21,8 @@ const MOCK_ANALYSIS = {
             id: "ASM-001",
             title: "Standard account security",
             description: "Accounts may use email and password authentication.",
-            rationale: "The request mentions account creation but does not specify authentication.",
+            rationale:
+                "The request mentions account creation but does not specify authentication.",
             evidence: {
                 quote: "create accounts and log in",
                 quote_status: "found",
@@ -53,10 +54,14 @@ const MOCK_ANALYSIS = {
         overview: "An e-commerce website for browsing and managing products.",
         confirmed_requirements: ["Customers can browse products."],
         unclear_or_missing_items: [],
-        potential_assumptions: ["Account authentication method needs confirmation."],
+        potential_assumptions: [
+            "Account authentication method needs confirmation.",
+        ],
         future_possibilities: ["Payment integration in a later phase."],
         open_questions: ["Which payment provider should be considered?"],
-        scope_boundaries: ["Payment integration is not confirmed for the current phase."],
+        scope_boundaries: [
+            "Payment integration is not confirmed for the current phase.",
+        ],
     },
     analysis_metadata: {
         model: "playwright-mock",
@@ -181,5 +186,51 @@ test.describe("BriefReady homepage", () => {
         await expect(
             page.getByRole("button", { name: "Analyse requirements" }),
         ).toBeDisabled();
+    });
+
+    test("shows a timeout error and re-enables analysis when the API takes too long", async ({ page }) => {
+        await page.clock.install();
+
+        await page.addInitScript(() => {
+            window.fetch = (_input, init) =>
+                new Promise((_resolve, reject) => {
+                    const signal = init?.signal;
+
+                    if (signal?.aborted) {
+                        reject(new DOMException("Request aborted", "AbortError"));
+                        return;
+                    }
+
+                    signal?.addEventListener(
+                        "abort",
+                        () => {
+                            reject(new DOMException("Request aborted", "AbortError"));
+                        },
+                        { once: true },
+                    );
+                });
+        });
+
+        await page.goto("/");
+
+        await page.getByRole("button", { name: "Use sample request" }).click();
+
+        await page.getByRole("button", { name: "Analyse requirements" }).click();
+
+        await expect(
+            page.getByRole("button", { name: "Analysing request..." }),
+        ).toBeDisabled();
+
+        await page.clock.fastForward(90_001);
+
+        await expect(
+            page.getByText(
+                "Analysis is taking longer than expected. Please check your connection and try again.",
+            ),
+        ).toBeVisible();
+
+        await expect(
+            page.getByRole("button", { name: "Analyse requirements" }),
+        ).toBeEnabled();
     });
 });
