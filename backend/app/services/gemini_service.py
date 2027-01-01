@@ -133,5 +133,8 @@ Set the metadata model field to the model identifier used.
 
     # The backend, not the AI model, controls system metadata.
     analysis.analysis_metadata.model = settings.gemini_model
+    analysis.analysis_metadata.schema_version = "1.0"
+    analysis.analysis_metadata.evidence_validation = "exact_quote_presence_only"
+    analysis.analysis_metadata.human_review_required = True
 
     return analysis
