@@ -49,7 +49,14 @@ class FuturePossibility(BaseModel):
 
     id: str
     title: str
-    description: str
+    description: str = Field(
+        ...,
+        description=(
+            "Describe the possible later-phase idea without treating it as "
+            "automatically included in or explicitly excluded from the current "
+            "phase. State if current-phase status is unresolved."
+        ),
+    )
     evidence: Evidence
 
 
@@ -57,7 +64,13 @@ class ClarificationQuestion(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     id: str
-    question: str
+    question: str = Field(
+        ...,
+        description=(
+            "Neutral clarification question that does not presuppose an "
+            "unresolved scope decision."
+        ),
+    )
     rationale: str
     priority: ClarificationPriority
     related_requirement_ids: list[str] = Field(default_factory=list)
@@ -70,9 +83,23 @@ class ProjectBrief(BaseModel):
     confirmed_requirements: list[str] = Field(default_factory=list)
     unclear_or_missing_items: list[str] = Field(default_factory=list)
     potential_assumptions: list[str] = Field(default_factory=list)
-    future_possibilities: list[str] = Field(default_factory=list)
+    future_possibilities: list[str] = Field(
+        default_factory=list,
+        description=(
+            "Ideas mentioned for potential later phases. Do not describe them "
+            "as automatically included in or explicitly excluded from the "
+            "current phase unless the client explicitly says so."
+        ),
+    )
     open_questions: list[str] = Field(default_factory=list)
-    scope_boundaries: list[str] = Field(default_factory=list)
+    scope_boundaries: list[str] = Field(
+        default_factory=list,
+        description=(
+            "Only record explicit exclusions clearly stated by the client. "
+            "Describe unstated current-phase status for uncertain or "
+            "later-phase items as unresolved or requiring clarification."
+        ),
+    )
 
 
 class AnalysisMetadata(BaseModel):

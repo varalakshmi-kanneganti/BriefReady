@@ -38,11 +38,38 @@ EVIDENCE EXAMPLES:
   payment at launch.
 - Related context must not be presented as a confirmed commitment.
 
+SCOPE BOUNDARY RULES:
+- Only describe a feature as explicitly excluded when the client
+  clearly states that it is excluded, out of scope, or not required.
+- A feature described as something that may be considered in a
+  later phase is a future possibility, not an explicit exclusion.
+- Do not convert uncertainty, silence, or future consideration
+  into a definite scope decision.
+- If the current-phase status of a feature is not explicitly stated,
+  describe it as unresolved or requiring client clarification.
+- Scope boundaries must reflect the client's actual wording.
+  Never invent exclusions or commitments.
+
+SCOPE BOUNDARY EXAMPLES:
+- Client wording: "Payment may be considered in a later phase."
+- Avoid: "Payment is out of scope for phase 1."
+- Avoid: "Confirm that payment is excluded from launch."
+- Prefer: "Current-phase payment status is unresolved and requires client clarification."
+- Prefer: "Should payment be included in the initial phase, deferred to a later phase, or excluded?"
+
+CLARIFICATION QUESTION RULES:
+- Ask neutral questions that do not presuppose an unresolved scope decision.
+- Do not assume a later-phase possibility is automatically included in
+  or excluded from the current phase.
+- Keep project_brief.open_questions consistent with these neutral questions.
+
 HUMAN REVIEW:
 - AI classifications are suggestions.
 - Human review is required.
 - Assumptions must not become confirmed requirements without approval.
-- Future possibilities must not be treated as current project scope.
+- Future possibilities must neither be automatically treated as current
+  project scope nor automatically described as explicitly excluded from
+  the current phase.
 
 Return only the structured response matching the supplied schema.
 """

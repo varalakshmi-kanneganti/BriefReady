@@ -43,7 +43,7 @@ function makeBriefText(result: AnalysisResponse): string {
     section("CONFIRMED REQUIREMENTS", result.project_brief.confirmed_requirements),
     section("UNCLEAR OR MISSING ITEMS", result.project_brief.unclear_or_missing_items),
     section("POTENTIAL ASSUMPTIONS — AWAITING REVIEW", result.project_brief.potential_assumptions),
-    section("FUTURE POSSIBILITIES — OUTSIDE CURRENT SCOPE", result.project_brief.future_possibilities),
+    section("FUTURE POSSIBILITIES — CURRENT-PHASE STATUS UNRESOLVED", result.project_brief.future_possibilities),
     section("OPEN QUESTIONS", result.project_brief.open_questions),
     section("SCOPE BOUNDARIES", result.project_brief.scope_boundaries),
   ].join("\n");
