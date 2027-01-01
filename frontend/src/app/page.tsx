@@ -538,6 +538,12 @@ export default function Home() {
                                   No supporting quotation supplied.
                                 </p>
                               )}
+
+                              <p className="mt-3 text-[11px] leading-5 text-slate-500">
+                                Evidence verification confirms that this quotation appears in
+                                the original request. Its relevance to the requirement still
+                                requires human review.
+                              </p>
                             </div>
 
                             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
