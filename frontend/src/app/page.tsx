@@ -540,9 +540,22 @@ export default function Home() {
                               )}
 
                               <p className="mt-3 text-[11px] leading-5 text-slate-500">
-                                Evidence verification confirms that this quotation appears in
-                                the original request. Its relevance to the requirement still
-                                requires human review.
+                                {requirement.evidence.quote_status === "found" ? (
+                                  <>
+                                    This quotation appears in the original request. Its relevance
+                                    to the requirement still requires human review.
+                                  </>
+                                ) : requirement.evidence.quote_status === "not_found" ? (
+                                  <>
+                                    The supplied quotation could not be found in the original
+                                    request. This requirement needs human review.
+                                  </>
+                                ) : (
+                                  <>
+                                    No supporting quotation was supplied. This requirement needs
+                                    human review before it can be treated as confirmed.
+                                  </>
+                                )}
                               </p>
                             </div>
 
